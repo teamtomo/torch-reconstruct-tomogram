@@ -19,15 +19,17 @@ name = "torch-reconstruct-tomogram"
 dynamic = ["version"]
 description = "(sub-)tomogram reconstruction and subtilt extraction for cryoET."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "BSD-3-Clause" }
-authors = [{ name = "Davide Torre", email = "davidetorre99@gmail.com" }]
+authors = [
+    { name = "Marten Chaillet", email = "martenchaillet@gmail.com" },
+    { name = "Davide Torre", email = "davidetorre99@gmail.com" },
+]
 # https://pypi.org/classifiers/
 classifiers = [
     "Development Status :: 3 - Alpha",
     "License :: OSI Approved :: BSD License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -35,7 +37,17 @@ classifiers = [
     "Typing :: Typed",
 ]
 # add your package dependencies here
-dependencies = []
+dependencies = [
+    "torch",
+    "einops",
+    "torch-fourier-slice",
+    "torch-fourier-rescale",
+    "torch-ctf",
+    "torch-grid-utils>=0.0.8",
+    "torch-subpixel-crop",
+    "torch-tilt-series",
+    "mrcfile",
+]
 
 # https://peps.python.org/pep-0621/#dependencies-optional-dependencies
 # add dependencies for "extra" features here.  Not dev dependencies.
@@ -74,11 +86,17 @@ dev = [
 
 [tool.uv.sources]
 torch-reconstruct-tomogram = { workspace = true }
+# torch-tilt-series is not yet on PyPI (that name currently points to the
+# old torch-tomogram).
+#Resolve it from the teamtomo GitHub repo until released.
+# TODO: remove this source and depend on the PyPI release once torch-tilt-series
+# is published (a git/URL dependency blocks publishing this package to PyPI).
+torch-tilt-series = { path = "../../torch-tilt-series/torch-tilt-series", editable = true }
 
 # https://docs.astral.sh/ruff
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py311"
 src = ["src"]
 fix = true
 # unsafe-fixes = true
@@ -118,7 +136,11 @@ skip-magic-trailing-comma = false  # default is false
 minversion = "7.0"
 addopts = ["--color=yes"]
 testpaths = ["tests"]
-filterwarnings = ["error"]
+filterwarnings = [
+    "error",
+    # mrcfile 1.5.x triggers this when reading MRC headers with NumPy >= 2.5
+    "ignore:Setting the dtype on a NumPy array has been deprecated:DeprecationWarning",
+]
 
 # https://mypy.readthedocs.io/en/stable/config_file.html
 [tool.mypy]
